@@ -7,6 +7,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) e o p
 
 ## [Unreleased]
 
+### Adicionado
+
+- M14 — "Os meus dados" (cabeçalho): exportar favoritas, lista de compras e modelo ativo para um
+  ficheiro JSON versionado e importar de volta com escolha explícita entre Juntar e Substituir;
+  ficheiros inválidos ou de versões futuras são rejeitados ("Ficheiro inválido") sem alterar nada.
+  Partilha de favoritas por link (`/?favs=1,5,9`) com banner de confirmação — nunca importa sem
+  confirmação. Tudo local, sem backend. `lib/backup.ts` + `components/DadosDialog.tsx` +
+  `__tests__/backup.test.ts` (194/194 vitest, tsc/biome/build/check:data verdes).
+
 ### Corrigido
 
 - Endurecimento de segurança (revisão estática hermes-security, 5 achados baixos): ações da CI

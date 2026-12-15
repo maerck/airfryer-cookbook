@@ -36,8 +36,12 @@ export function guardarFavoritas(favoritas: ReadonlySet<number>): void {
   }
 }
 
-export function lerIngredientesMarcados(): Record<number, number[]> {
-  const dados = lerJSON(CHAVE_INGREDIENTES);
+/**
+ * Valida um registo de ingredientes marcados contra o dataset (entrada não confiável):
+ * ids desconhecidos, índices fora de [0, length) e duplicados são descartados.
+ * Reutilizado por M14 na importação de backups (lib/backup.ts).
+ */
+export function normalizarIngredientesMarcados(dados: unknown): Record<number, number[]> {
   if (typeof dados !== "object" || dados === null || Array.isArray(dados)) return {};
   const resultado: Record<number, number[]> = {};
   for (const [chave, valor] of Object.entries(dados)) {
@@ -53,6 +57,10 @@ export function lerIngredientesMarcados(): Record<number, number[]> {
     if (unicos.size > 0) resultado[id] = [...unicos].sort((a, b) => a - b);
   }
   return resultado;
+}
+
+export function lerIngredientesMarcados(): Record<number, number[]> {
+  return normalizarIngredientesMarcados(lerJSON(CHAVE_INGREDIENTES));
 }
 
 export function guardarIngredientesMarcados(marcados: Record<number, number[]>): void {

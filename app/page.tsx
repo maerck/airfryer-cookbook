@@ -8,6 +8,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import FilterBar from "@/components/FilterBar";
 import Header from "@/components/Header";
 import RecipeCard from "@/components/RecipeCard";
+import { parseFavsParam } from "@/lib/backup";
 import { contarPorMetodo, RECEITAS } from "@/lib/data";
 import {
   type EstadoFiltroURL,
@@ -54,7 +55,7 @@ function ExplorerComURL() {
   return <Explorer searchParams={useSearchParams()} />;
 }
 
-function Explorer({ searchParams }: { searchParams: Pick<URLSearchParams, "get"> }) {
+function Explorer({ searchParams }: { searchParams: Pick<URLSearchParams, "get" | "toString"> }) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -70,6 +71,8 @@ function Explorer({ searchParams }: { searchParams: Pick<URLSearchParams, "get">
   const [soCompletas, setSoCompletas] = useState(false);
   const [limite, setLimite] = useState(24);
   const [mostrarTopo, setMostrarTopo] = useState(false);
+  // M14: ?favs=1,5,9 traz favoritas de um link partilhado — só com confirmação explícita.
+  const [favsPendentes, setFavsPendentes] = useState<number[] | null>(null);
 
   const chaveFiltro = JSON.stringify([estado, modoTenho]);
   const [ultimaChave, setUltimaChave] = useState(chaveFiltro);
@@ -110,6 +113,29 @@ function Explorer({ searchParams }: { searchParams: Pick<URLSearchParams, "get">
     setModelo(encontrarModelo(lerModeloAtivoId()));
     setHidratado(true);
   }, []);
+
+  useEffect(() => {
+    if (!hidratado) return;
+    const ids = parseFavsParam(searchParams.get("favs"));
+    if (ids.length > 0) setFavsPendentes(ids);
+  }, [hidratado, searchParams]);
+
+  const limparParamFavs = useCallback(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("favs");
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    setFavsPendentes(null);
+  }, [pathname, router, searchParams]);
+
+  const importarFavs = useCallback(() => {
+    setFavoritas((prev) => {
+      const novo = new Set(prev);
+      for (const id of favsPendentes ?? []) novo.add(id);
+      return novo;
+    });
+    limparParamFavs();
+  }, [favsPendentes, limparParamFavs]);
 
   useEffect(() => {
     if (hidratado) guardarFavoritas(favoritas);
@@ -251,6 +277,33 @@ function Explorer({ searchParams }: { searchParams: Pick<URLSearchParams, "get">
         ingredientesDisponiveis={ingredientesDisponiveis}
       />
       <main id="conteudo" className="mx-auto max-w-6xl px-4 py-6">
+        {favsPendentes !== null && favsPendentes.length > 0 && (
+          <div
+            role="alert"
+            className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-stone-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+          >
+            <span>
+              Este link traz {favsPendentes.length}{" "}
+              {favsPendentes.length === 1 ? "favorita" : "favoritas"}. Importar para as tuas?
+            </span>
+            <span className="flex gap-2">
+              <button
+                type="button"
+                onClick={importarFavs}
+                className="min-h-11 rounded-full bg-amber-500 px-4 py-2 font-semibold text-stone-950 transition-colors hover:bg-amber-400"
+              >
+                Importar
+              </button>
+              <button
+                type="button"
+                onClick={limparParamFavs}
+                className="min-h-11 rounded-full border border-stone-300 px-4 py-2 transition-colors hover:border-stone-500 dark:border-stone-600 dark:hover:border-stone-400"
+              >
+                Ignorar
+              </button>
+            </span>
+          </div>
+        )}
         {visualizacao.length === 0 ? (
           <div className="grid gap-4">
             <EmptyState onLimpar={limparFiltros} />

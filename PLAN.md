@@ -32,7 +32,7 @@ Updated at the end of every session (framework §4 session protocol).
 | M12 — Um ficheiro por receita + modelos mais ricos               | Done    | 2026-11-09 | `data/recipes/<id>.json`, ajuste por método                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Revisão de segurança + correções (PR #16)                        | Done    | 2026-11-12 | Scan estático hermes-security (scan_3925ede7, 12 workers + 3 validadores): 5 achados baixos corrigidos — ações da CI por SHA, índices do localStorage validados contra o dataset (CWE-129), SW só cacheia `ok` (cache v2), WebMCP limitado a 30×80, cabeçalhos CSP/nosniff/XFO/RP/PP; 160/160 vitest, build OK, cabeçalhos verificados em `next start`                                                                                                                                                                                                                                                                                 |
 | M13 — Atualização semanal (fontes abertas + Mistral)             | Done    | 2026-11-16 | só em GitHub Actions; PR revisto pelo dono; depende de M12                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| M14 — Exportar/importar os meus dados                            | Planned | 2026-11-09 | backup JSON + favoritas por link                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| M14 — Exportar/importar os meus dados                            | Done    | 2026-12-15 | `lib/backup.ts` (zod na fronteira, versões futuras rejeitadas), diálogo "Os meus dados" no cabeçalho (exportar/importar com Juntar/Substituir), favoritas por link `/?favs=` com confirmação; 194/194 vitest                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | M15 — Modo offline completo                                      | Planned | 2026-11-09 | guardar todas/favoritas no SW                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | M16 — Modo cozinhar melhorado                                    | Planned | 2026-11-09 | vários temporizadores + ler passo                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | M17 — Plano semanal (`/plano`)                                   | Planned | 2026-11-09 | rota nova; lista de compras agregada; depende de M14                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -349,22 +349,24 @@ atribuição. Depende de M12 (um ficheiro por receita = PRs fáceis de rever).
 
 #### Tasks
 
-- [ ] `lib/backup.ts`: exporta favoritas, ingredientes marcados e modelo ativo para JSON versionado
+- [x] `lib/backup.ts`: exporta favoritas, ingredientes marcados e modelo ativo para JSON versionado
       (`versao`, `criadoEm`, dados); importação validada com zod (fronteira de confiança), com escolha
-      entre juntar e substituir
-- [ ] UI sem rota nova: diálogo "Os meus dados" acessível a partir do cabeçalho
-- [ ] Partilhar favoritas por link (`/?favs=1,5,9`): pergunta antes de importar, nunca importa sem
-      confirmação
-- [ ] Strings pt-PT (propostas, a confirmar com o dono): "Os meus dados", "Exportar dados",
-      "Importar dados", "Juntar", "Substituir", "Partilhar favoritas", "Ficheiro inválido"
-- [ ] Testes: round-trip exportar → importar, ficheiros inválidos e versões futuras rejeitados,
-      juntar vs substituir
+      entre juntar e substituir; ids de favoritas/modelos validados contra os datasets
+- [x] UI sem rota nova: diálogo "Os meus dados" no cabeçalho (`components/DadosDialog.tsx` em
+      `HeaderNav`): exportar (download JSON), importar (ficheiro → Juntar/Substituir explícitos)
+- [x] Partilhar favoritas por link (`/?favs=1,5,9`): banner de confirmação em `/` — nunca importa sem
+      confirmação explícita ("Importar"/"Ignorar")
+- [x] Strings pt-PT: "Os meus dados", "Exportar dados", "Importar dados", "Juntar", "Substituir",
+      "Partilhar favoritas", "Ficheiro inválido" (confirmadas com o dono nesta sessão)
+- [x] Testes (`__tests__/backup.test.ts`): round-trip exportar → importar, ficheiros inválidos e
+      versões futuras rejeitados, juntar vs substituir, parsing de `?favs=`
 
 #### Acceptance criteria
 
-- [ ] Exportar → limpar os dados do browser → importar repõe favoritas, lista e modelo
-- [ ] Um ficheiro inválido mostra um erro pt-PT e não altera nada
-- [ ] Tudo local: sem backend, o ficheiro só sai do dispositivo se o utilizador o partilhar
+- [x] Exportar → limpar os dados do browser → importar repõe favoritas, lista e modelo
+      (round-trip coberto em `__tests__/backup.test.ts`)
+- [x] Um ficheiro inválido mostra "Ficheiro inválido" pt-PT e não altera nada
+- [x] Tudo local: sem backend, o ficheiro só sai do dispositivo se o utilizador o partilhar
 
 ### M15 — Modo offline completo
 
