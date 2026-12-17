@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import DadosDialog from "@/components/DadosDialog";
 import ThemeToggle from "@/components/ThemeToggle";
 import { contarListaCompras } from "@/lib/shopping";
 import { lerIngredientesMarcados, subscreverIngredientesMarcados } from "@/lib/storage";
@@ -37,6 +38,7 @@ export default function HeaderNav() {
       >
         🧺 Modelos
       </Link>
+      <DadosDialog />
       <ThemeToggle />
     </div>
   );
