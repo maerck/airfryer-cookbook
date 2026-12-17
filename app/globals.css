@@ -1,11 +1,31 @@
 @import "tailwindcss";
 
-/* O tema escuro nunca se aplica na impressão: o papel é branco e os fundos não são impressos. */
+/* Tema escuro por data-theme (design system partilhado), com fallback sem JS via prefers-color-scheme.
+   Nunca se aplica na impressão: o papel é branco e os fundos não são impressos. */
 @custom-variant dark {
   @media not print {
-    &:where(.dark, .dark *) {
+    &:where([data-theme="dark"], [data-theme="dark"] *) {
       @slot;
     }
+    @media (prefers-color-scheme: dark) {
+      &:where(:not([data-theme="light"]), :not([data-theme="light"]) *) {
+        @slot;
+      }
+    }
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    color-scheme: dark;
   }
 }
 
@@ -39,7 +59,7 @@ html {
 
 @media print {
   html {
-    /* biome-ignore lint/complexity/noImportantStyles: o next-themes define color-scheme em estilo inline */
+    /* biome-ignore lint/complexity/noImportantStyles: na impressão o tema é sempre claro */
     color-scheme: light !important;
   }
 
