@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import RegisterSW from "@/components/RegisterSW";
-import ThemeProvider from "@/components/ThemeProvider";
 import WebMCPTools from "@/components/WebMCPTools";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -30,11 +29,20 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
+  colorScheme: "light dark",
 };
+
+// Applied before first paint: saved choice wins, otherwise follow the OS.
+// The CSS also has a prefers-color-scheme fallback, so dark works without JS.
+const themeInit = `try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="pt" suppressHydrationWarning>
+      <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: script estático do tema (sem input do utilizador), aplicado antes do primeiro paint */}
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
       <body className="bg-stone-100 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
         <a
           href="#conteudo"
@@ -42,11 +50,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         >
           Saltar para o conteúdo
         </a>
-        <ThemeProvider>
-          <WebMCPTools />
-          <RegisterSW />
-          {children}
-        </ThemeProvider>
+        <WebMCPTools />
+        <RegisterSW />
+        {children}
       </body>
     </html>
   );

@@ -1,28 +1,39 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
 export default function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [montado, setMontado] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
 
   useEffect(() => {
-    setMontado(true);
+    // sync with the data-theme the inline script already set before hydration
+    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
   }, []);
 
-  const escuro = montado && resolvedTheme === "dark";
+  const toggle = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      /* modo privado */
+    }
+  };
+
+  const escuro = theme === "dark";
 
   return (
     <button
       type="button"
-      onClick={() => setTheme(escuro ? "light" : "dark")}
+      onClick={toggle}
+      aria-pressed={escuro}
       aria-label={escuro ? "Mudar para tema claro" : "Mudar para tema escuro"}
       title={escuro ? "Mudar para tema claro" : "Mudar para tema escuro"}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-stone-100 transition-colors hover:bg-white/20"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-stone-100 transition-colors hover:bg-white/20"
     >
-      {montado ? (
+      {theme ? (
         escuro ? (
           <Sun className="h-4 w-4" aria-hidden />
         ) : (
