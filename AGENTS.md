@@ -159,3 +159,11 @@ Resolution: `agents/<name>.md` (repo override) → plugin subagent (same prefixe
 
 Standalone single repo (plugin mode) — no sibling-repo dependencies, no shared packages.
 The framework itself resolves from the installed plugin; never vendor its files here.
+
+
+## Commits
+
+- Author every commit as the owner: `Tiago Paixão <tiago@vieirapaixao.com>` (the global git user on the dev machine). Never override with a bot identity or `--author`; git-linked Vercel deploys reject commits whose author is not a Vercel team member.
+- Credit who actually made the change: end the commit message with a trailer like `Co-authored-by: Forge (OpenBot) <335604065+openbotgit[bot]@users.noreply.github.com>`.
+- Never rewrite published history to change authorship.
+
